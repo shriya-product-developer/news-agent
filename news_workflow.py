@@ -299,11 +299,3 @@ if __name__ == "__main__":
     main()
 ```
 
----
-
-**File 2 — `requirements.txt`** (tells Render what to install):
-```
-anthropic
-google-genai
-requests
-resend
