@@ -199,8 +199,15 @@ def format_html_email(data: dict) -> tuple[str, str]:
 
     story_blocks = ""
     for story in stories:
-        cat   = story["category"].upper()
+        cat   = story.get("category", "NEWS").upper()
         color = colours.get(cat, "#555")
+
+        headline       = story.get("headline", story.get("title", "No headline"))
+        what_happened  = story.get("what_happened", story.get("summary", story.get("description", "")))
+        why_it_matters = story.get("why_it_matters", story.get("significance", story.get("importance", "")))
+        source         = story.get("source", "Unknown")
+        url            = story.get("url", story.get("link", "#"))
+
         story_blocks += f"""
         <div style="margin-bottom:28px; padding-bottom:28px;
                     border-bottom:1px solid #eee;">
@@ -212,17 +219,17 @@ def format_html_email(data: dict) -> tuple[str, str]:
           </div>
           <h2 style="margin:8px 0 10px; font-size:18px; font-weight:600;
                      color:#1a1a1a; line-height:1.4;">
-            <a href="{story['url']}" style="color:#1a1a1a; text-decoration:none;">
-              {story['headline']}
+            <a href="{url}" style="color:#1a1a1a; text-decoration:none;">
+              {headline}
             </a>
           </h2>
           <p style="margin:0 0 6px; color:#333; font-size:15px;
-                    line-height:1.6;">{story['what_happened']}</p>
+                    line-height:1.6;">{what_happened}</p>
           <p style="margin:0; color:#666; font-size:14px;
-                    font-style:italic;">{story['why_it_matters']}</p>
+                    font-style:italic;">{why_it_matters}</p>
           <p style="margin:8px 0 0; font-size:13px; color:#999;">
-            Source: {story['source']} &nbsp;·&nbsp;
-            <a href="{story['url']}" style="color:#534AB7;">Read more</a>
+            Source: {source} &nbsp;·&nbsp;
+            <a href="{url}" style="color:#534AB7;">Read more</a>
           </p>
         </div>
         """
@@ -296,6 +303,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
-```
+    try:
+        main()
+    except Exception as e:
+        import traceback
+        print("ERROR:", e)
+        traceback.print_exc()
+        raise
 
